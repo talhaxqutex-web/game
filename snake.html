@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>স্নেক গেম - GopGopGop সাউন্ড সহ</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Arial', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a2980, #26d0ce);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            color: white;
+        }
+        
+        .container {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+            max-width: 500px;
+            width: 100%;
+            text-align: center;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            color: #fff;
+            text-shadow: 2px 2px 5px rgba(0, 0, 0, 0.5);
+        }
+        
+        .score-board {
+            background: rgba(0, 0, 0, 0.7);
+            border-radius: 50px;
+            padding: 10px 25px;
+            margin: 15px auto;
+            display: inline-block;
+            font-size: 1.5rem;
+            font-weight: bold;
+            border: 3px solid #2ecc71;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+        
+        canvas {
+            background: #000;
+            border: 4px solid #fff;
+            border-radius: 10px;
+            margin: 15px 0;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.5);
+            display: block;
+            width: 100%;
+            max-width: 400px;
+            height: auto;
+        }
+        
+        .controls {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            grid-template-rows: repeat(3, 1fr);
+            gap: 10px;
+            margin: 20px auto;
+            width: 200px;
+            height: 200px;
+        }
+        
+        .control-btn {
+            background: linear-gradient(145deg, #3498db, #2980b9);
+            border: none;
+            border-radius: 15px;
+            color: white;
+            font-size: 1.8rem;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 6px 0 #1c5985, 0 8px 10px rgba(0, 0, 0, 0.3);
+            transition: all 0.1s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            user-select: none;
+        }
+        
+        .control-btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 #1c5985, 0 4px 6px rgba(0, 0, 0, 0.2);
+        }
+        
+        .up { grid-column: 2; grid-row: 1; }
+        .left { grid-column: 1; grid-row: 2; }
+        .right { grid-column: 3; grid-row: 2; }
+        .down { grid-column: 2; grid-row: 3; }
+        
+        .action-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin: 15px 0;
+            flex-wrap: wrap;
+        }
+        
+        .action-btn {
+            background: linear-gradient(145deg, #2ecc71, #27ae60);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            padding: 12px 25px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 5px 0 #1e8449, 0 7px 10px rgba(0, 0, 0, 0.2);
+            transition: all 0.1s;
+            min-width: 140px;
+        }
+        
+        .action-btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 1px 0 #1e8449, 0 3px 5px rgba(0, 0, 0, 0.2);
+        }
+        
+        .pause-btn {
+            background: linear-gradient(145deg, #e74c3c, #c0392b);
+        }
+        
+        .sound-control {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 15px;
+            margin-top: 15px;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .instructions {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 15px;
+            margin-top: 15px;
+            text-align: left;
+            font-size: 0.9rem;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .instructions ul {
+            padding-left: 20px;
+            margin: 10px 0;
+        }
+        
+        .instructions li {
+            margin: 5px 0;
+        }
+        
+        .highlight {
+            color: #f1c40f;
+            font-weight: bold;
+        }
+        
+        .sound-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        .game-over {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 0, 0, 0.95);
+            padding: 30px;
+            border-radius: 20px;
+            text-align: center;
+            z-index: 1000;
+            border: 4px solid #e74c3c;
+            box-shadow: 0 0 40px rgba(231, 76, 60, 0.5);
+            width: 90%;
+            max-width: 400px;
+        }
+        
+        .game-over h2 {
+            color: #e74c3c;
+            margin-bottom: 15px;
+            font-size: 2.2rem;
+        }
+        
+        .game-over p {
+            margin: 10px 0;
+            font-size: 1.3rem;
+        }
+        
+        @media (max-width: 480px) {
+            h1 { font-size: 2rem; }
+            .controls { width: 180px; height: 180px; }
+            .control-btn { font-size: 1.5rem; }
+            .action-btn { min-width: 120px; padding: 10px 20px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🐍 স্নেক গেম 🐍</h1>
+        <div class="score-board">স্কোর: <span id="score">0</span></div>
+        
+        <canvas id="gameCanvas" width="400" height="400"></canvas>
+        
+        <div class="controls">
+            <button class="control-btn up" onclick="changeDirection('up')" ontouchstart="changeDirection('up')">↑</button>
+            <button class="control-btn left" onclick="changeDirection('left')" ontouchstart="changeDirection('left')">←</button>
+            <button class="control-btn right" onclick="changeDirection('right')" ontouchstart="changeDirection('right')">→</button>
+            <button class="control-btn down" onclick="changeDirection('down')" ontouchstart="changeDirection('down')">↓</button>
+        </div>
+        
+        <div class="action-buttons">
+            <button onclick="startGame()" class="action-btn">▶️ শুরু করুন</button>
+            <button onclick="pauseGame()" class="action-btn pause-btn">⏸️ বিরতি</button>
+            <button onclick="toggleSound()" class="action-btn">🔊 <span id="soundBtnText">সাউন্ড বন্ধ</span></button>
+        </div>
+        
+        <div class="sound-control">
+            <h3>🎵 সাউন্ড সেটিংস</h3>
+            <div class="sound-status">
+                <span>খাবার খাওয়ার শব্দ: </span>
+                <strong id="soundName">GopGopGop (Myinstants)</strong>
+            </div>
+            <p><small>প্রতি খাবারে "গপ গপ গপ" শব্দ হবে!</small></p>
+        </div>
+        
+        <div class="instructions">
+            <h3>📋 খেলার নিয়ম</h3>
+            <ul>
+                <li><span class="highlight">লাল খাবার</span> (🍎) সংগ্রহ করুন</li>
+                <li>প্রতি খাবারে <span class="highlight">১০ পয়েন্ট</span> পান</li>
+                <li>দেয়ালে বা নিজের শরীরে ধাক্কা লাগাবেন না</li>
+                <li><span class="highlight">Arrow keys</span> বা উপরের বাটন দিয়ে স্নেক চালান</li>
+                <li>খাবার খেলেই <span class="highlight">"গপ গপ গপ"</span> শব্দ শুনবেন!</li>
+            </ul>
+        </div>
+    </div>
+    
+    <div id="gameOver" class="game-over">
+        <h2>😢 গেম ওভার!</h2>
+        <p>আপনার স্কোর: <span id="finalScore">0</span></p>
+        <p>সর্বোচ্চ স্কোর: <span id="highScore">0</span></p>
+        <button onclick="restartGame()" class="action-btn" style="margin-top: 20px;">🔄 আবার খেলুন</button>
+        <button onclick="closeGameOver()" class="action-btn pause-btn" style="margin-top: 10px;">✖️ বন্ধ করুন</button>
+    </div>
+
+    <!-- শব্দ ফাইল -->
+    <!-- Myinstants থেকে GopGopGop শব্দের অনলাইন লিংক -->
+    <audio id="eatSound" preload="auto">
+        <source src="https://www.myinstants.com/media/sounds/gopgopgop.mp3" type="audio/mpeg">
+    </audio>
+    
+    <audio id="gameOverSound" preload="auto">
+        <source src="https://assets.mixkit.co/sfx/preview/mixkit-retro-game-emergency-alarm-1000.mp3" type="audio/mpeg">
+    </audio>
+    
+    <audio id="moveSound" preload="auto">
+        <source src="https://assets.mixkit.co/sfx/preview/mixkit-game-ball-tap-2073.mp3" type="audio/mpeg">
+    </audio>
+
+    <script>
+        // ক্যানভাস এবং ভেরিয়েবল সেটআপ
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const scoreElement = document.getElementById('score');
+        const soundBtnText = document.getElementById('soundBtnText');
+        const soundName = document.getElementById('soundName');
+        const gameOverScreen = document.getElementById('gameOver');
+        const finalScoreElement = document.getElementById('finalScore');
+        const highScoreElement = document.getElementById('highScore');
+        
+        // শব্দ এলিমেন্ট
+        const eatSound = document.getElementById('eatSound');
+        const gameOverSound = document.getElementById('gameOverSound');
+        const moveSound = document.getElementById('moveSound');
+        
+        // গেম সেটিংস
+        const gridSize = 20;
+        const tileCount = canvas.width / gridSize;
+        let snake = [];
+        let food = {};
+        let dx = 0;
+        let dy = 0;
+        let score = 0;
+        let highScore = localStorage.getItem('snakeHighScore') || 0;
+        let gameRunning = false;
+        let gamePaused = false;
+        let soundEnabled = true;
+        let gameLoop;
+        
+        // উচ্চ স্কোর আপডেট
+        highScoreElement.textContent = highScore;
+        
+        // গেম শুরু
+        function initGame() {
+            snake = [{x: Math.floor(tileCount/2), y: Math.floor(tileCount/2)}];
+            dx = 1;
+            dy = 0;
+            score = 0;
+            scoreElement.textContent = score;
+            generateFood();
+            drawGame();
+            gameOverScreen.style.display = 'none';
+        }
+        
+        // খাবার তৈরি
+        function generateFood() {
+            do {
+                food = {
+                    x: Math.floor(Math.random() * tileCount),
+                    y: Math.floor(Math.random() * tileCount)
+                };
+            } while (snake.some(segment => segment.x === food.x && segment.y === food.y));
+        }
+        
+        // গেম আঁকা
+        function drawGame() {
+            // ব্যাকগ্রাউন্ড
+            ctx.fillStyle = '#000';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            // গ্রিড লাইন (অপশনাল)
+            ctx.strokeStyle = '#111';
+            ctx.lineWidth = 1;
+            for (let x = 0; x < tileCount; x++) {
+                for (let y = 0; y < tileCount; y++) {
+                    ctx.strokeRect(x * gridSize, y * gridSize, gridSize, gridSize);
+                }
+            }
+            
+            // স্নেক আঁকা
+            snake.forEach((segment, index) => {
+                if (index === 0) { // মাথা
+                    ctx.fillStyle = '#2ecc71';
+                    ctx.fillRect(segment.x * gridSize + 1, segment.y * gridSize + 1, 
+                                gridSize - 2, gridSize - 2);
+                    
+                    // চোখ আঁকা
+                    ctx.fillStyle = 'white';
+                    let eyeSize = gridSize / 5;
+                    if (dx === 1) { // ডানে
+                        ctx.fillRect(segment.x * gridSize + gridSize - eyeSize - 2, 
+                                   segment.y * gridSize + eyeSize * 1.5, eyeSize, eyeSize);
+                        ctx.fillRect(segment.x * gridSize + gridSize - eyeSize - 2, 
+                                   segment.y * gridSize + gridSize - eyeSize * 2.5, eyeSize, eyeSize);
+                    } else if (dx === -1) { // বামে
+                        ctx.fillRect(segment.x * gridSize + 2, 
+                                   segment.y * gridSize + eyeSize * 1.5, eyeSize, eyeSize);
+                        ctx.fillRect(segment.x * gridSize + 2, 
+                                   segment.y * gridSize + gridSize - eyeSize * 2.5, eyeSize, eyeSize);
+                    } else if (dy === 1) { // নিচে
+                        ctx.fillRect(segment.x * gridSize + eyeSize * 1.5, 
+                                   segment.y * gridSize + gridSize - eyeSize - 2, eyeSize, eyeSize);
+                        ctx.fillRect(segment.x * gridSize + gridSize - eyeSize * 2.5, 
+                                   segment.y * gridSize + gridSize - eyeSize - 2, eyeSize, eyeSize);
+                    } else { // উপরে
+                        ctx.fillRect(segment.x * gridSize + eyeSize * 1.5, 
+                                   segment.y * gridSize + 2, eyeSize, eyeSize);
+                        ctx.fillRect(segment.x * gridSize + gridSize - eyeSize * 2.5, 
+                                   segment.y * gridSize + 2, eyeSize, eyeSize);
+                    }
+                } else { // শরীর
+                    // শরীরের জন্য গ্রেডিয়েন্ট
+                    const gradient = ctx.createLinearGradient(
+                        segment.x * gridSize, segment.y * gridSize,
+                        (segment.x + 1) * gridSize, (segment.y + 1) * gridSize
+                    );
+                    gradient.addColorStop(0, '#27ae60');
+                    gradient.addColorStop(1, '#229954');
+                    ctx.fillStyle = gradient;
+                    ctx.fillRect(segment.x * gridSize + 1, segment.y * gridSize + 1, 
+                                gridSize - 2, gridSize - 2);
+                }
+            });
+            
+            // খাবার আঁকা (লাল আপেল)
+            ctx.fillStyle = '#e74c3c';
+            ctx.beginPath();
+            ctx.arc(food.x * gridSize + gridSize/2, 
+                   food.y * gridSize + gridSize/2, 
+                   gridSize/2 - 2, 0, Math.PI * 2);
+            ctx.fill();
+            
+            // খাবারে স্পার্কল ইফেক্ট
+            ctx.fillStyle = '#f1c40f';
+            ctx.beginPath();
+            ctx.arc(food.x * gridSize + gridSize/4, 
+                   food.y * gridSize + gridSize/4, 
+                   gridSize/8, 0, Math.PI * 2);
+            ctx.fill();
+            
+            // বিরতির বার্তা
+            if (gamePaused) {
+                ctx.fillStyle = 'rgba(0, 0, 0, 0.7)';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                ctx.fillStyle = 'white';
+                ctx.font = 'bold 24px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText('⏸️ গেম বিরতিতে আছে', canvas.width/2, canvas.height/2 - 20);
+                ctx.font = '16px Arial';
+                ctx.fillText('চালিয়ে যেতে "শুরু করুন" বাটন চাপুন', canvas.width/2, canvas.height/2 + 20);
+            }
+        }
+        
+        // শব্দ বাজানো
+        function playSound(soundElement) {
+            if (soundEnabled) {
+                soundElement.currentTime = 0;
+                soundElement.play().catch(e => {
+                    console.log("শব্দ বাজানো যায়নি:", e);
+                });
+            }
+        }
+        
+        // স্নেক চলানো
+        function moveSnake() {
+            if (!gameRunning || gamePaused) return;
+            
+            const head = {x: snake[0].x + dx, y: snake[0].y + dy};
+            
+            // দেয়ালে ধাক্কা
+            if (head.x < 0 || head.x >= tileCount || 
+                head.y < 0 || head.y >= tileCount) {
+                endGame();
+                return;
+            }
+            
+            // নিজের শরীরে ধাক্কা
+            for (let segment of snake) {
+                if (head.x === segment.x && head.y === segment.y) {
+                    endGame();
+                    return;
+                }
+            }
+            
+            // স্নেক সরানোর শব্দ
+            playSound(moveSound);
+            
+            // নতুন মাথা যোগ
+            snake.unshift(head);
+            
+            // খাবার খেলে
+            if (head.x === food.x && head.y === food.y) {
+                score += 10;
+                scoreElement.textContent = score;
+                
+                // GopGopGop শব্দ বাজানো
+                playSound(eatSound);
+                
+                // উচ্চ স্কোর আপডেট
+                if (score > highScore) {
+                    highScore = score;
+                    highScoreElement.textContent = highScore;
+                    localStorage.setItem('snakeHighScore', highScore);
+                }
+                
+                generateFood();
+            } else {
+                // না খেলে লেজ কাটা
+                snake.pop();
+            }
+        }
+        
+        // গেম শেষ
+        function endGame() {
+            gameRunning = false;
+            clearInterval(gameLoop);
+            
+            // গেম ওভার শব্দ
+            playSound(gameOverSound);
+            
+            // গেম ওভার স্ক্রিন দেখানো
+            finalScoreElement.textContent = score;
+            highScoreElement.textContent = highScore;
+            gameOverScreen.style.display = 'block';
+        }
+        
+        // গেম শুরু
+        function startGame() {
+            if (!gameRunning) {
+                initGame();
+                gameRunning = true;
+                gamePaused = false;
+                gameLoop = setInterval(() => {
+                    moveSnake();
+                    drawGame();
+                }, 150);
+            } else if (gamePaused) {
+                gamePaused = false;
+            }
+        }
+        
+        // বিরতি
+        function pauseGame() {
+            if (gameRunning && !gamePaused) {
+                gamePaused = true;
+                drawGame();
+            }
+        }
+        
+        // গেম রিস্টার্ট
+        function restartGame() {
+            gameOverScreen.style.display = 'none';
+            initGame();
+            startGame();
+        }
+        
+        // গেম ওভার স্ক্রিন বন্ধ
+        function closeGameOver() {
+            gameOverScreen.style.display = 'none';
+        }
+        
+        // দিক পরিবর্তন
+        function changeDirection(direction) {
+            if (gamePaused) return;
+            
+            switch(direction) {
+                case 'up':
+                    if (dy !== 1) { dx = 0; dy = -1; }
+                    break;
+                case 'down':
+                    if (dy !== -1) { dx = 0; dy = 1; }
+                    break;
+                case 'left':
+                    if (dx !== 1) { dx = -1; dy = 0; }
+                    break;
+                case 'right':
+                    if (dx !== -1) { dx = 1; dy = 0; }
+                    break;
+            }
+        }
+        
+        // সাউন্ড টগল
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            soundBtnText.textContent = soundEnabled ? 'সাউন্ড বন্ধ' : 'সাউন্ড চালু';
+            soundName.style.color = soundEnabled ? '#2ecc71' : '#e74c3c';
+        }
+        
+        // কীবোর্ড কন্ট্রোল
+        document.addEventListener('keydown', (e) => {
+            switch(e.key) {
+                case 'ArrowUp': changeDirection('up'); break;
+                case 'ArrowDown': changeDirection('down'); break;
+                case 'ArrowLeft': changeDirection('left'); break;
+                case 'ArrowRight': changeDirection('right'); break;
+                case ' ':
+                    if (gameRunning) pauseGame();
+                    else startGame();
+                    break;
+                case 'r':
+                case 'R':
+                    if (!gameRunning) restartGame();
+                    break;
+            }
+        });
+        
+        // মোবাইল সুইপ কন্ট্রোল
+        let touchStartX = 0;
+        let touchStartY = 0;
+        
+        canvas.addEventListener('touchstart', (e) => {
+            touchStartX = e.touches[0].clientX;
+            touchStartY = e.touches[0].clientY;
+            e.preventDefault();
+        }, {passive: false});
+        
+        canvas.addEventListener('touchend', (e) => {
+            if (!gameRunning || gamePaused) return;
+            
+            const touchEndX = e.changedTouches[0].clientX;
+            const touchEndY = e.changedTouches[0].clientY;
+            
+            const dxSwipe = touchEndX - touchStartX;
+            const dySwipe = touchEndY - touchStartY;
+            
+            if (Math.abs(dxSwipe) > 20 || Math.abs(dySwipe) > 20) {
+                if (Math.abs(dxSwipe) > Math.abs(dySwipe)) {
+                    if (dxSwipe > 0) changeDirection('right');
+                    else changeDirection('left');
+                } else {
+                    if (dySwipe > 0) changeDirection('down');
+                    else changeDirection('up');
+                }
+            }
+        }, {passive: false});
+        
+        // প্রথম শুরু
+        initGame();
+        
+        // শুরুতে সাউন্ড সেটিংস
+        soundBtnText.textContent = soundEnabled ? 'সাউন্ড বন্ধ' : 'সাউন্ড চালু';
+        soundName.style.color = soundEnabled ? '#2ecc71' : '#e74c3c';
+    </script>
+</body>
+</html>
+
